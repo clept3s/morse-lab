@@ -92,28 +92,29 @@ function levelAt(i){start(state.s,i)}
 function change(i){pathQuiz=false;pathResult=null;pathPassed=false;mode=i;start()}
 function start(s=state.s,l=state.l){
  pathQuiz=false;pathResult=null;pathPassed=false
- state.s=s;state.l=l;save();deck=data[s][l].slice()
- if(mode)for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ state.s=s;state.l=l;if(s===0)mode=2;save();deck=s===0?[]:data[s][l].slice()
+ if(mode&&s!==0)for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  pos=score=0;shown=false;draw()
 }
 function draw(){
  stopTone()
  const {s,l,hits,total,done}=state,t=deck[pos],end=!t
  $('stats').textContent=hits*10+' XP · '+(total?Math.round(hits/total*100)+'%':'—')+' accuracy'
- $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels</span></div>'),s,'stage')
+ $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+(i===0?state.pathUnlocked+' / 26 letters':data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels')+'</span></div>'),s,'stage')
  $('stages').scrollLeft=$('stages').children[s+1].offsetLeft-$('stages').offsetLeft-12
- $('modes').innerHTML=buttons(['Cards','Read','Listen','Send'],mode,'change')
+ $('modes').innerHTML=s===0?'<strong class="path-mode-label">Letter mastery</strong>':buttons(['Cards','Read','Listen','Send'],mode,'change')
  if(s===0)renderPath();else{$('levels').className='';$('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')}
- $('level').textContent=pathResult?'World 1 · Set '+(Math.floor(Math.max(0,state.pathUnlocked-1)/5)+1)+' · '+pathLetter:pathQuiz?'World 1 · Set '+(Math.floor(state.pathUnlocked/5)+1)+' · '+pathLetter:names[s]+' · Level '+(l+1)
- $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):end?'Complete':(pos+1)+' / '+deck.length
+ const pathReady=s===0&&!pathQuiz&&!pathResult,active=nextPathLetter()
+ $('level').textContent=pathResult?'World 1 · '+(active?'Set '+(Math.floor(state.pathUnlocked/5)+1):'Complete'):pathQuiz?'World 1 · Set '+(Math.floor(state.pathUnlocked/5)+1)+' · '+pathLetter:pathReady?'World 1 · Alphabet':names[s]+' · Level '+(l+1)
+ $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):pathReady?state.pathUnlocked+' / 26':end?'Complete':(pos+1)+' / '+deck.length
  $('face').className=t?.length===1&&(!mode||mode===3)?'big':''
- $('face').innerHTML=pathResult?pathResult:end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
+ $('face').innerHTML=pathResult?pathResult:pathReady?(active?'Tap the highlighted letter to begin':'Alphabet world complete'):end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
  $('answer').textContent=''
- $('play').hidden=end||mode===3
- $('entry').hidden=$('skip').hidden=end||!mode
+ $('play').hidden=pathReady||!!pathResult||end||mode===3
+ $('entry').hidden=$('skip').hidden=pathReady||!!pathResult||end||!mode
  $('entry').value='';$('entry').placeholder=mode===3?'Type . and -':'Your answer'
- $('submit').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Done':'Next step'):'Retry set'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
- $('hint').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'You finished the alphabet world.':'Every letter in this set was correct. Continue for the next letter.'):'Every letter in this set must be correct. Retry the same set.'):pathQuiz?'Listen and type each letter. Get all '+deck.length+' correct to unlock the next one.':['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
+ $('submit').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Done':'Next step'):'Retry set'):pathReady?(active?'Start '+active:'Complete'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
+ $('hint').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Alphabet world complete.':'Every letter in this set was correct. Continue to the next letter.'):'Every letter in this set must be correct. Retry the same set.'):pathQuiz?'Listen and type each letter. Get all '+deck.length+' correct to unlock the next one.':pathReady?(active?'Start with the highlighted tile. Each set grows to five letters, then a fresh set begins.':'You completed all 26 letters.'):['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
 }
 function nextPathLetter(){return pathOrder[state.pathUnlocked]||''}
 function renderPath(){
@@ -155,6 +156,7 @@ function grade(ok){
 }
 function check(){
  if(pathResult){if(pathPassed&&state.pathUnlocked>=pathOrder.length){pathResult=null;pathPassed=false;draw();return}pathResult=null;pathPassed=false;startPath();return}
+ if(state.s===0&&!pathQuiz){if(nextPathLetter())startPath();return}
  if(!deck[pos]){
  if(pathQuiz){finishPath();return}
  if(!mode)return change(1)
