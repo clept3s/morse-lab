@@ -30,8 +30,9 @@ const data=[
  [['THE TRAIN LEAVES AT SIX IN THE MORNING','WE CAN SEE THE MOON OVER THE LAKE','PLEASE SEND THE MESSAGE AGAIN MORE SLOWLY'],['THE LIGHTHOUSE GUIDES THE SHIPS BACK TO THE HARBOR','FOLLOW THE RIVER UNTIL YOU REACH THE OLD BRIDGE','I HEARD A FAINT SIGNAL FROM THE DISTANT RADIO STATION']]
 ]
 data.push([0,1,2].map(n=>data.map(a=>a[Math.min(n,a.length-1)][n])))
-let state={s:0,l:0,hits:0,total:0,done:{},pathProgress:{},pathUnlocked:0,speed:12}
+let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,speed:12}
 try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
+for(let i=0;i<5;i++)delete state.done['0-'+i]
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
 function save(){state.speed=$('speed').value;try{localStorage.morseLab1=JSON.stringify(state)}catch{$('storage').textContent='Saving unavailable in this browser.'}}
@@ -130,7 +131,7 @@ function renderPath(){
 function startPath(){
  const letter=nextPathLetter()
  if(!letter){pathResult='Alphabet world complete';pathPassed=true;draw();return}
- pathLetter=letter;state.s=0;state.l=data[0].findIndex(group=>group.includes(letter))
+ pathLetter=letter;state.s=0;state.l=Math.floor(state.pathUnlocked/5)
  mode=2;pathQuiz=true;pathResult=null;pathPassed=false
  const setStart=Math.floor(state.pathUnlocked/5)*5
  deck=pathOrder.slice(setStart,state.pathUnlocked+1).split('')
