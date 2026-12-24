@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#192f27;font:16px system-ui}header,section,.row,nav,form{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{padding:18px max(5%,(100% - 1040px)/2);border-bottom:1px solid #dedfd5}b{font-size:21px;letter-spacing:-1px}b:before{content:'••━';background:#193f31;color:#c5f681;border-radius:10px;padding:6px;margin-right:9px}button,input,select{font:inherit;color:inherit;padding:12px;border:1px solid #d6dacd;border-radius:12px;background:white;min-width:0}button,select{cursor:pointer;font-weight:600;font-size:14px}button:hover,select:hover{border-color:#549767}button:active{transform:translateY(1px)}main{max-width:1080px;padding:0 20px;margin:36px auto}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-2px;margin:0}small,label,aside strong{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}#stats{font:14px monospace;color:#406550}article{display:grid;grid-template-columns:255px 1fr;gap:30px;margin-top:24px}aside,dialog{background:white;border:1px solid #dedfd5;border-radius:20px;padding:18px}aside{align-self:start}aside button{display:flex;align-items:center;width:100%;text-align:left;border:none;padding:14px 8px;gap:10px;margin-top:6px}aside i{font:14px monospace;background:#eff1ea;padding:9px;border-radius:9px}aside span{display:block;color:#637368;font:12px system-ui;margin-top:3px}aside .active{background:#e7f6d6}aside .active i,.active,.primary{background:#193f31;color:white}aside button.active{color:#193f31}section{flex-wrap:wrap}nav{gap:4px}nav button{padding:10px}#panel{min-width:0}#card{margin:16px 0;background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0/18px 18px,#143e31;color:white;border-radius:22px;padding:24px;text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}#card small{color:#c6e1d1}#play{background:#c5f681;border:none;color:#143e31;align-self:center;min-width:140px}#face{font-size:clamp(22px,4vw,36px);font-weight:650;overflow-wrap:anywhere;margin:22px 0}#face.big{font-size:84px}#answer{font:600 23px monospace;color:#c5f681;margin:12px 0;overflow-wrap:anywhere}#face em{font:normal 16px system-ui;color:#c6e1d1}.morse{display:inline-block;vertical-align:middle;background:currentColor;border-radius:99px}.dot{width:.18em;height:.18em;margin:0 .08em}.dash{width:.82em;height:.11em;margin:0 .08em}.intra-gap{display:inline-block;width:.12em}.letter-gap{display:inline-block;width:.5em}.word-gap{display:inline-block;margin:0 .32em;font:600 .65em monospace;color:#c6e1d1}#actions [hidden]{display:none}#actions>*{flex:1}#actions button{padding:16px}#actions input{flex:3;width:100%}#levels{margin-top:22px}#levels button{flex:1}p{font-size:14px;color:#51665a;line-height:1.55}dialog{width:min(94%,560px);color:inherit}dialog::backdrop{background:#09261db0}#letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:5px}#letters button{font:16px monospace}progress{width:100%;accent-color:#417c52;height:9px} [hidden]{display:none!important}
 @media(max-width:740px){article{display:flex;flex-direction:column;gap:14px;margin-top:14px}aside{display:flex;width:100%;overflow:auto;padding:6px}aside strong,aside i{display:none}aside button{white-space:nowrap;margin:0;padding:9px}main{margin:18px auto;padding:0 12px}#card{min-height:266px;padding:17px}nav button,select{padding:10px 7px;font-size:13px}#stats{font-size:12px}#levels{margin-top:12px}#levels button{padding:10px 5px}}
-</style>
+.path-map{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;align-items:stretch}.path-node{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;width:100%;padding:10px 5px!important;border-radius:14px;background:#e8e8e5;border:1px solid #d5d6d1;color:#58615b}.path-node strong{font-size:28px;line-height:1}.path-node small{font-size:10px;letter-spacing:0;text-transform:none}.path-node .path-code{min-height:18px;font:14px monospace}.path-node.current{background:#83c84c;color:#163d2f;border:2px solid #4f9a35;box-shadow:0 3px 0 #34712e}.path-node.done{background:#d9f3c7;color:#24563b;border-color:#95ca79}.path-node.locked{opacity:.55}.path-node:disabled{cursor:default}@media(max-width:740px){.path-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.path-node{min-height:84px;padding:8px 3px!important}.path-node strong{font-size:25px}.path-node small{font-size:9px}}</style>
 <header><b>Morse Lab</b><button onclick="stopTone();$('guide').showModal()">A–Z guide</button></header>
 <main><div class="row"><h1>Practice</h1><div id="stats"></div></div>
 <article><aside id="stages"></aside><div id="panel">
@@ -30,12 +30,12 @@ const data=[
  [['THE TRAIN LEAVES AT SIX IN THE MORNING','WE CAN SEE THE MOON OVER THE LAKE','PLEASE SEND THE MESSAGE AGAIN MORE SLOWLY'],['THE LIGHTHOUSE GUIDES THE SHIPS BACK TO THE HARBOR','FOLLOW THE RIVER UNTIL YOU REACH THE OLD BRIDGE','I HEARD A FAINT SIGNAL FROM THE DISTANT RADIO STATION']]
 ]
 data.push([0,1,2].map(n=>data.map(a=>a[Math.min(n,a.length-1)][n])))
-let state={s:0,l:0,hits:0,total:0,done:{},speed:12}
+let state={s:0,l:0,hits:0,total:0,done:{},pathProgress:{},speed:12}
 try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
 function save(){state.speed=$('speed').value;try{localStorage.morseLab1=JSON.stringify(state)}catch{$('storage').textContent='Saving unavailable in this browser.'}}
-let source,timer,sourceUrl,mode=0,deck,pos,shown,score
+let source,timer,sourceUrl,mode=0,deck,pos,shown,score,pathQuiz=false,pathLetter='',pathResult=null,pathPassed=false
 function stopTone(){
  clearTimeout(timer)
  if(source){source.pause();source.removeAttribute('src');source.load();source=null}
@@ -89,8 +89,9 @@ async function play(t){
 function buttons(items,selected,fn){return items.map((x,i)=>'<button class="'+(selected===i?'active':'')+'" onclick="'+fn+'('+i+')">'+x+'</button>').join('')}
 function stage(i){start(i,0)}
 function levelAt(i){start(state.s,i)}
-function change(i){mode=i;start()}
+function change(i){pathQuiz=false;pathResult=null;pathPassed=false;mode=i;start()}
 function start(s=state.s,l=state.l){
+ pathQuiz=false;pathResult=null;pathPassed=false
  state.s=s;state.l=l;save();deck=data[s][l].slice()
  if(mode)for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  pos=score=0;shown=false;draw()
@@ -102,34 +103,66 @@ function draw(){
  $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels</span></div>'),s,'stage')
  $('stages').scrollLeft=$('stages').children[s+1].offsetLeft-$('stages').offsetLeft-12
  $('modes').innerHTML=buttons(['Cards','Read','Listen','Send'],mode,'change')
- $('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')
- $('level').textContent=names[s]+' · Level '+(l+1)
- $('count').textContent=end?'Complete':(pos+1)+' / '+deck.length
+ if(s===0)renderPath();else{$('levels').className='';$('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')}
+ $('level').textContent=pathResult?'World 1 · '+pathLetter+' · Checkpoint '+(state.pathProgress[pathLetter]||0)+' / 5':pathQuiz?'World 1 · '+pathLetter+' · Checkpoint '+((state.pathProgress[pathLetter]||0)+1)+' / 5':names[s]+' · Level '+(l+1)
+ $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):end?'Complete':(pos+1)+' / '+deck.length
  $('face').className=t?.length===1&&(!mode||mode===3)?'big':''
- $('face').innerHTML=end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
+ $('face').innerHTML=pathResult?pathResult:end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
  $('answer').textContent=''
  $('play').hidden=end||mode===3
  $('entry').hidden=$('skip').hidden=end||!mode
  $('entry').value='';$('entry').placeholder=mode===3?'Type . and -':'Your answer'
- $('submit').textContent=end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
- $('hint').textContent=end?'Get every answer right in any quiz mode to mark a level complete.':['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
+ $('submit').textContent=pathResult?(pathPassed?'Next step':'Retry checkpoint'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
+ $('hint').textContent=pathResult?(pathPassed?'You passed this checkpoint. The next one is still separate, even if you got 5 / 5.':'You need '+((state.pathProgress[pathLetter]||0)+1)+' correct out of 5. Try this checkpoint again.'):pathQuiz?'Listen and type the letter. Pass mark: '+((state.pathProgress[pathLetter]||0)+1)+' out of 5.':['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
+}
+function nextPathLetter(){
+ return [...abc].find(c=>(state.pathProgress[c]||0)<5)||''
+}
+function renderPath(){
+ const active=nextPathLetter()
+ $('levels').className='path-map'
+ $('levels').innerHTML=[...abc].map(c=>{
+  const progress=state.pathProgress[c]||0,done=progress>=5,current=c===active
+  const label=done?'✓ Complete':current?'Step '+(progress+1)+' of 5':'Locked'
+  const cls=done?'done':current?'current':'locked'
+  return '<button class="path-node '+cls+'" '+(current?'onclick="startPath()"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><span class="path-code">'+pretty(c)+'</span><small>'+label+'</small></button>'
+ }).join('')
+}
+function startPath(){
+ const letter=nextPathLetter()
+ if(!letter){pathResult='Alphabet world complete';pathPassed=true;draw();return}
+ pathLetter=letter;state.s=0;state.l=data[0].findIndex(group=>group.includes(letter))
+ mode=2;pathQuiz=true;pathResult=null;pathPassed=false
+ const learned=[...abc].filter(c=>c===letter||(abc.indexOf(c)<abc.indexOf(letter)&&(state.pathProgress[c]||0)>=5))
+ deck=[letter,...Array.from({length:4},()=>learned[Math.floor(Math.random()*learned.length)])]
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ pos=score=0;shown=false;draw()
+}
+function finishPath(){
+ const needed=(state.pathProgress[pathLetter]||0)+1,passed=score>=needed
+ if(passed)state.pathProgress[pathLetter]=needed
+ save();pathQuiz=false;pathPassed=passed
+ pathResult=passed?'Checkpoint '+needed+' of 5 passed · '+score+' / 5 correct':score+' / 5 correct · '+needed+' needed to pass'
+ deck=[];pos=0;shown=false;draw()
 }
 function grade(ok){
  if(shown)return
  shown=true;let t=deck[pos]
  if(mode){state.total++;if(ok){score++;state.hits++}
- if(score===deck.length)state.done[state.s+'-'+state.l]=true
+ if(score===deck.length&&!pathQuiz)state.done[state.s+'-'+state.l]=true
  save()}
  $('answer').textContent=(mode?(ok?'Correct · ':'Answer · '):'')+(mode===1?t:mode===2?t+'   '+prettyText(t):prettyText(t))
  $('entry').hidden=$('skip').hidden=true;$('play').hidden=false;$('submit').textContent=pos+1===deck.length?'Finish':'Next card';$('submit').focus()
 }
 function check(){
+ if(pathResult){pathResult=null;pathPassed=false;if(pathQuiz)startPath();else draw();return}
  if(!deck[pos]){
+ if(pathQuiz){finishPath();return}
  if(!mode)return change(1)
  if(score!==deck.length)return start()
  return state.l+1<data[state.s].length?levelAt(state.l+1):stage((state.s+1)%data.length)
  }
- if(shown){shown=false;pos++;draw();if(mode&&deck[pos])$('entry').focus();return}
+ if(shown){shown=false;pos++;if(pathQuiz&&pos>=deck.length){finishPath();return}draw();if(mode&&deck[pos])$('entry').focus();return}
  let val=$('entry').value.trim().toUpperCase().replace(/\s+/g,' ').replace(/ *\/ */g,' / ')
  if(mode&&!val){$('entry').focus();return}
  grade(val===(mode===3?encode(deck[pos]):deck[pos]))
