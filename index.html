@@ -32,6 +32,7 @@ const data=[
 data.push([0,1,2].map(n=>data.map(a=>a[Math.min(n,a.length-1)][n])))
 let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,speed:12}
 try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
+delete state.pathProgress
 for(let i=0;i<5;i++)delete state.done['0-'+i]
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
