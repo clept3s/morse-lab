@@ -244,7 +244,7 @@ function renderFast(){
  $('entry').focus();
 }
 function fastSubmit(){
- const value=$('entry').value.trim().toUpperCase().replace(/\\s+/g,' ');
+ const value=$('entry').value.trim().toUpperCase().replace(/\s+/g,' ');
  if(!value){$('entry').focus();return}
  const expected=mode===3?encode(deck[pos]):deck[pos];
  if(value===expected){
