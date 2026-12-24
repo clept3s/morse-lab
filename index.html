@@ -6,14 +6,14 @@
 @media(max-width:740px){article{display:flex;flex-direction:column;gap:14px;margin-top:14px}aside{display:flex;width:100%;overflow:auto;padding:6px}aside strong,aside i{display:none}aside button{white-space:nowrap;margin:0;padding:9px}main{margin:18px auto;padding:0 12px}#card{min-height:266px;padding:17px}nav button,select{padding:10px 7px;font-size:13px}#stats{font-size:12px}#levels{margin-top:12px}#levels button{padding:10px 5px}}
 .path-map{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;align-items:stretch}.path-node{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;width:100%;padding:10px 5px!important;border-radius:14px;background:#e8e8e5;border:1px solid #d5d6d1;color:#58615b}.path-node strong{font-size:28px;line-height:1}.path-node small{font-size:10px;letter-spacing:0;text-transform:none}.path-node .path-code{min-height:18px;font:14px monospace}.path-node.current{background:#83c84c;color:#163d2f;border:2px solid #4f9a35;box-shadow:0 3px 0 #34712e}.path-node.done{background:#d9f3c7;color:#24563b;border-color:#95ca79}.path-node.locked{opacity:.55} .path-node:disabled{cursor:default;animation:none;transition:none}.path-node{animation:none;transition:none}@media(max-width:740px){.path-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.path-node{min-height:84px;padding:8px 3px!important}.path-node strong{font-size:25px}.path-node small{font-size:9px}}</style>
 <header><b>Morse Lab</b><button onclick="stopTone();$('guide').showModal()">A–Z guide</button></header>
-<main><div class="row"><h1>Practice</h1><div id="stats"></div></div>
+<main><div id="practicePage"><div class="row"><h1>Practice</h1><div id="stats"></div></div>
 <article><aside id="stages"></aside><div id="panel">
-<div class="row"><nav id="modes"></nav><select aria-label="Words per minute" id="speed" onchange="stopTone();save()"></select></div>
+<div class="row"><nav id="modes"></nav><button id="pathOpen" onclick="showPath()">Progress</button><select aria-label="Words per minute" id="speed" onchange="stopTone();save()"></select></div>
 <div id="card"><div class="row"><small id="level"></small><small id="count"></small></div>
 <div aria-live="polite"><div id="face"></div><div id="answer"></div></div>
 <button id="play" onclick="play(deck[pos])">▶ Play signal</button></div>
 <form id="actions" onsubmit="check();return false"><input autocomplete="off" spellcheck="false" id="entry" aria-label="Your answer"><button class="primary" id="submit"></button><button type="button" id="skip" onclick="grade(false)">Reveal</button></form>
-<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></main>
+<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Letter path</h1><button onclick="showPractice()">Back to practice</button></div><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
 <dialog id="guide" onclose="stopTone()"><div class="row"><b>Alphabet</b><button onclick="$('guide').close()">Close</button></div><p>Tap a letter to listen. A dot lasts one beat and a dash lasts three. Pause one beat between signals, three between letters and seven between words.</p><div id="letters"></div></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -92,9 +92,15 @@ function buttons(items,selected,fn){return items.map((x,i)=>'<button class="'+(s
 function stage(i){start(i,0)}
 function levelAt(i){start(state.s,i)}
 function change(i){pathQuiz=false;pathResult=null;pathPassed=false;mode=i;start()}
+function showPath(){
+ renderPath();$('practicePage').hidden=true;$('pathView').hidden=false
+}
+function showPractice(){
+ $('practicePage').hidden=false;$('pathView').hidden=true
+}
 function start(s=state.s,l=state.l){
  pathQuiz=false;pathResult=null;pathPassed=false
- state.s=s;state.l=l;if(s===0)mode=2;save();deck=s===0?[]:data[s][l].slice()
+ state.s=s;state.l=l;if(s===0){mode=2;showPath()}else showPractice();save();deck=s===0?[]:data[s][l].slice()
  if(mode&&s!==0)for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  pos=score=0;shown=false;draw()
 }
@@ -105,7 +111,8 @@ function draw(){
  $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+(i===0?state.pathUnlocked+' / 26 letters':data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels')+'</span></div>'),s,'stage')
  $('stages').scrollLeft=$('stages').children[s+1].offsetLeft-$('stages').offsetLeft-12
  $('modes').innerHTML=s===0?'<strong class="path-mode-label">Letter mastery</strong>':buttons(['Cards','Read','Listen','Send'],mode,'change')
- if(s===0)renderPath();else{$('levels').className='';$('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')}
+ if(s===0){$('levels').hidden=true;renderPath()}else{$('levels').hidden=false;$('levels').className='';$('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')}
+ $('pathOpen').hidden=s!==0||pathQuiz
  const pathReady=s===0&&!pathQuiz&&!pathResult,active=nextPathLetter()
  $('level').textContent=pathResult?'World 1 · '+(active?'Set '+(Math.floor(state.pathUnlocked/5)+1):'Complete'):pathQuiz?'World 1 · Set '+(Math.floor(state.pathUnlocked/5)+1)+' · '+pathLetter:pathReady?'World 1 · Alphabet':names[s]+' · Level '+(l+1)
  $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):pathReady?state.pathUnlocked+' / 26':end?'Complete':(pos+1)+' / '+deck.length
@@ -121,19 +128,19 @@ function draw(){
 function nextPathLetter(){return pathOrder[state.pathUnlocked]||''}
 function renderPath(){
  const active=nextPathLetter()
- $('levels').className='path-map'
- $('levels').innerHTML=[...pathOrder].map((c,i)=>{
+ $('pathMap').innerHTML=[...pathOrder].map((c,i)=>{
   const done=i<state.pathUnlocked,current=c===active,set=Math.floor(i/5)+1,step=i%5+1
   const label=done?'✓ Complete':current?'Set '+set+' · Step '+step+' of 5':'Locked'
   const cls=done?'done':current?'current':'locked'
   return '<button class="path-node '+cls+'" '+(current?'onclick="startPath()"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><span class="path-code">'+pretty(c)+'</span><small>'+label+'</small></button>'
  }).join('')
+ $('pathSummary').textContent=state.pathUnlocked+' of '+pathOrder.length+' letters mastered · next set has up to five letters'
 }
 function startPath(){
  const letter=nextPathLetter()
  if(!letter){pathResult='Alphabet world complete';pathPassed=true;draw();return}
  pathLetter=letter;state.s=0;state.l=Math.floor(state.pathUnlocked/5)
- mode=2;pathQuiz=true;pathResult=null;pathPassed=false
+ mode=2;pathQuiz=true;pathResult=null;pathPassed=false;showPractice()
  const setStart=Math.floor(state.pathUnlocked/5)*5
  deck=pathOrder.slice(setStart,state.pathUnlocked+1).split('')
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
