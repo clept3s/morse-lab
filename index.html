@@ -34,25 +34,57 @@ try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
 function save(){state.speed=$('speed').value;try{localStorage.morseLab1=JSON.stringify(state)}catch{$('storage').textContent='Saving unavailable in this browser.'}}
-let ctx,source,timer,mode=0,deck,pos,shown,score
-function stopTone(){clearTimeout(timer);source?.stop();source=null;$('play').textContent='▶ Play signal'}
+let source,timer,sourceUrl,mode=0,deck,pos,shown,score
+function stopTone(){
+ clearTimeout(timer)
+ if(source){source.pause();source.removeAttribute('src');source.load();source=null}
+ if(sourceUrl){URL.revokeObjectURL(sourceUrl);sourceUrl=null}
+ $('play').textContent='▶ Play signal'
+ if(navigator.mediaSession)navigator.mediaSession.playbackState='none'
+}
 async function play(t){
  if(source){stopTone();if(!$('guide').open)return}
- ctx??=new AudioContext()
- await ctx.resume()
- const bytes=atob('bW90fISLkJGPioJ6c25ucXd/h42RkY2Hf3dxbm5zeYKJj5GQi4R8dW9tb3V8hYyRko+JgXlybm5xd3+HjpGRjYZ+dnBtbnN6g4qQkpCLg3t0b21wdX2FjJGSj4iAeHFtbnF4gYmPkpGMhX11cG1vdHuEi5CRj4qCenNvbnF2foaNkZGOh4B4cW5ucnmBiY+RkIyFfXVwbW90e4SLkJGPiYJ6c29ucXd/h42RkY2Hf3dxbm5zeoKKj5KQi4R7dG9ucHZ9hYyRkY+JgXlybm5xeICIjpGRjIV9dnBub3R7g4qPkY+Kg3t0b25wdn2FjJCRjoiBeXJubnJ4gIiOkZGNhn52cG5vc3uDipCSkIuDe3NvbXB2foaNkZGOiIB4cW5ucnmBiY+SkYyFfHRvbW90fISMkJGPiYJ5c25ucXd/h46RkY2HfnZwbW5zeoKKj5GQi4N7dG9ucHV9hYyQkY+JgXlybm5xeICHjpGRjYZ+dnBubnN6goqQkpCLg3tzbm1vdX2GjZGSj4iAeHFtbnF4gImPkpGNhn11b21vdHuEi5CSj4qCenNvbnF2foaNkZGOiIB4cW5ucnmBiY+RkIyFfHVwbW90e4SLkJGPioJ6c25tcHZ+h42RkY6Hf3dxbW5yeYKKj5KRjIR8dG5tb3V9ho2Sko+JgHhxbm5xeICIj5KRjYZ9dXBtb3R7g4uQkpCKgnpzbm1wdn6GjJCRjoiAeHJubnJ4gIiOkZGMhn12cG5vdHuDi5CSkIqDe3NvbXB2foaNkZGOiH93cW5ucnmBiY+SkYyFfHVvbW90fISMkJKPiYF5cm5ucXd/h46RkY2Hfndxbm9zeoKKj5GQi4R8dG9ucHV9hYyRkY+JgXlybm5xeICIjpGRjYZ+dnBtbnN7g4qQkpCLg3tzbm1vdX2GjZGSj4iAeHFtbXF5gYmPkpGMhX11b21vdHyEi5CSj4qCenNubnF3f4eNkZGNh393cW5vc3mBiY+RkIuEfHVwbm90fISLkJGPiYJ6c29ucXd/h42QkI2Hf3dxbm9zeYGJj5GQi4R8dG9ucHV9hYyRko+JgXlybm1xeICIj5KRjIV9dXBub3R7g4qPkY+Kg3t0b25wdn2FjJCRjoiBeXJubnJ4gIiOkZGNhn52cG5vdHuDipCRkIqDe3RvbnB2fYaMkJGOiIB4cm5ucniAiI+SkY2GfXVvbG5ze4SMkZKQioJ5cm5tcHd/h46SkY2HfnZwbW5zeoKKj5GQi4R8dG9ucHV9hYyQkY+JgXlybm5xeICIjpGRjYZ+dnBub3N6g4qPkZCLg3t0b21vdX2FjJGSj4mBeHFtbXF4gIiPkpGNhn11b21uc3uEjJGSkIqCenNubnF3foaNkZGOh394cW5ucnmBiY+RkIyFfHVvbW90e4SLkJGPioJ6c25ucXd/h42RkY2Hf3dxbm5zeYKJj5KQi4R8dG9tb3V9hY2Rko+JgXhxbW1xeIGJj5KRjIV9dXBub3R7hIuQkpCKgnpzbm1wdn6GjZGRjoiAeHFubnJ5gYmPkpGMhX11cG1vdHyEi5CRj4qCenNvbnF2foaNkZGNh393cW5ucnmBiY+SkIyEfHRv'),buf=ctx.createBuffer(1,bytes.length,12000)
- buf.getChannelData(0).set(Array.from(bytes,c=>(c.charCodeAt(0)-128)/128))
- const gain=ctx.createGain(),g=gain.gain,u=1.2/+$('speed').value
- source=ctx.createBufferSource();source.buffer=buf;source.loop=true;source.connect(gain).connect(ctx.destination)
- let time=ctx.currentTime+.04;g.value=0;source.start(time)
- for(const c of encode(t)){
- if(c===' '||c==='/'){time+=2*u;continue}
- g.setValueAtTime(0,time);g.linearRampToValueAtTime(.75,time+.004)
- time+=(c==='.'?1:3)*u;g.setValueAtTime(.75,time-.004);g.linearRampToValueAtTime(0,time);time+=u
+ const rate=22050,unit=1.2/+$('speed').value,events=[]
+ let cursor=0
+ const words=t.trim().split(/\\s+/)
+ words.forEach((word,wi)=>{
+  ;[...word].forEach((letter,li)=>{
+   const pattern=patterns[abc.indexOf(letter)]
+   ;[...pattern].forEach((symbol,si)=>{
+    const duration=(symbol==='.'?1:3)*unit
+    events.push([cursor,duration])
+    cursor+=duration+(si<pattern.length-1?unit:0)
+   })
+   if(li<word.length-1)cursor+=3*unit
+  })
+  if(wi<words.length-1)cursor+=7*unit
+ })
+ const count=Math.ceil(cursor*rate),buffer=new ArrayBuffer(44+count*2),view=new DataView(buffer)
+ const put=(offset,text)=>[...text].forEach((c,i)=>view.setUint8(offset+i,c.charCodeAt(0)))
+ put(0,'RIFF');view.setUint32(4,36+count*2,true);put(8,'WAVE');put(12,'fmt ')
+ view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true)
+ view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true)
+ put(36,'data');view.setUint32(40,count*2,true)
+ const fade=Math.max(1,Math.floor(rate*.005))
+ for(const [begin,duration] of events){
+  const first=Math.floor(begin*rate),last=Math.min(count,Math.floor((begin+duration)*rate))
+  for(let i=first;i<last;i++){
+   const edge=Math.min(1,(i-first)/fade,(last-i)/fade)
+   const sample=Math.sin(2*Math.PI*650*i/rate)*.55*Math.max(0,edge)
+   view.setInt16(44+i*2,Math.round(sample*32767),true)
+  }
  }
- source.stop(time);$('play').textContent='■ Stop';timer=setTimeout(stopTone,(time-ctx.currentTime)*1000)
-}
-$('letters').innerHTML=[...abc].map(c=>'<button onclick="play(\''+c+'\')">'+c+' '+pretty(c)+'</button>').join('')
+ sourceUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}))
+ source=new Audio(sourceUrl);source.preload='auto'
+ source.onended=stopTone
+ $('play').textContent='■ Stop'
+ if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'
+ try{await source.play()}
+ catch{
+  stopTone()
+  $('hint').textContent='Audio was blocked by the browser. Tap Play signal again, then check the iPhone volume and audio output.'
+ }
+}$('letters').innerHTML=[...abc].map(c=>'<button onclick="play(\''+c+'\')">'+c+' '+pretty(c)+'</button>').join('')
 function buttons(items,selected,fn){return items.map((x,i)=>'<button class="'+(selected===i?'active':'')+'" onclick="'+fn+'('+i+')">'+x+'</button>').join('')}
 function stage(i){start(i,0)}
 function levelAt(i){start(state.s,i)}
