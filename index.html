@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#192f27;font:16px system-ui}header,section,.row,nav,form{display:flex;align-items:center;gap:10px}header,.row{justify-content:space-between}header{padding:18px max(5%,(100% - 1040px)/2);border-bottom:1px solid #dedfd5}b{font-size:21px;letter-spacing:-1px}b:before{content:'••━';background:#193f31;color:#c5f681;border-radius:10px;padding:6px;margin-right:9px}button,input,select{font:inherit;color:inherit;padding:12px;border:1px solid #d6dacd;border-radius:12px;background:white;min-width:0}button,select{cursor:pointer;font-weight:600;font-size:14px}button:hover,select:hover{border-color:#549767}button:active{transform:translateY(1px)}main{max-width:1080px;padding:0 20px;margin:36px auto}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-2px;margin:0}small,label,aside strong{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase}#stats{font:14px monospace;color:#406550}article{display:grid;grid-template-columns:255px 1fr;gap:30px;margin-top:24px}aside,dialog{background:white;border:1px solid #dedfd5;border-radius:20px;padding:18px}aside{align-self:start}aside button{display:flex;align-items:center;width:100%;text-align:left;border:none;padding:14px 8px;gap:10px;margin-top:6px}aside i{font:14px monospace;background:#eff1ea;padding:9px;border-radius:9px}aside span{display:block;color:#637368;font:12px system-ui;margin-top:3px}aside .active{background:#e7f6d6}aside .active i,.active,.primary{background:#193f31;color:white}aside button.active{color:#193f31}section{flex-wrap:wrap}nav{gap:4px}nav button{padding:10px}#panel{min-width:0}#card{margin:16px 0;background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0/18px 18px,#143e31;color:white;border-radius:22px;padding:24px;text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}#card small{color:#c6e1d1}#play{background:#c5f681;border:none;color:#143e31;align-self:center;min-width:140px}#face{font-size:clamp(22px,4vw,36px);font-weight:650;overflow-wrap:anywhere;margin:22px 0}#face.big{font-size:84px}#answer{font:600 23px monospace;color:#c5f681;margin:12px 0;overflow-wrap:anywhere}#face em{font:normal 16px system-ui;color:#c6e1d1}.morse{display:inline-block;vertical-align:middle;background:currentColor;border-radius:99px}.dot{width:.18em;height:.18em;margin:0 .08em}.dash{width:.82em;height:.11em;margin:0 .08em}.intra-gap{display:inline-block;width:.12em}.letter-gap{display:inline-block;width:.5em}.word-gap{display:inline-block;margin:0 .32em;font:600 .65em monospace;color:#c6e1d1}#actions [hidden]{display:none}#actions>*{flex:1}#actions button{padding:16px}#actions input{flex:3;width:100%}#levels{margin-top:22px}#levels button{flex:1}p{font-size:14px;color:#51665a;line-height:1.55}dialog{width:min(94%,560px);color:inherit}dialog::backdrop{background:#09261db0}#letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:5px}#letters button{font:16px monospace}progress{width:100%;accent-color:#417c52;height:9px} [hidden]{display:none!important}
 @media(max-width:740px){article{display:flex;flex-direction:column;gap:14px;margin-top:14px}aside{display:flex;width:100%;overflow:auto;padding:6px}aside strong,aside i{display:none}aside button{white-space:nowrap;margin:0;padding:9px}main{margin:18px auto;padding:0 12px}#card{min-height:266px;padding:17px}nav button,select{padding:10px 7px;font-size:13px}#stats{font-size:12px}#levels{margin-top:12px}#levels button{padding:10px 5px}}
-.path-map{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;align-items:stretch}.path-node{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;width:100%;padding:10px 5px!important;border-radius:14px;background:#e8e8e5;border:1px solid #d5d6d1;color:#58615b}.path-node strong{font-size:28px;line-height:1}.path-node small{font-size:10px;letter-spacing:0;text-transform:none}.path-node .path-code{min-height:18px;font:14px monospace}.path-node.current{background:#83c84c;color:#163d2f;border:2px solid #4f9a35;box-shadow:0 3px 0 #34712e}.path-node.done{background:#d9f3c7;color:#24563b;border-color:#95ca79}.path-node.locked{opacity:.55} .path-node:disabled{cursor:default;animation:none;transition:none}.path-node{animation:none;transition:none}@media(max-width:740px){.path-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.path-node{min-height:84px;padding:8px 3px!important}.path-node strong{font-size:25px}.path-node small{font-size:9px}}</style>
+.path-map{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px;align-items:stretch}.path-node{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:96px;width:100%;padding:10px 5px!important;border-radius:14px;background:#e8e8e5;border:1px solid #d5d6d1;color:#58615b}.path-node strong{font-size:28px;line-height:1}.path-node small{font-size:10px;letter-spacing:0;text-transform:none}.path-node .path-code{min-height:18px;font:14px monospace}.path-node.current{background:#83c84c;color:#163d2f;border:2px solid #4f9a35;box-shadow:0 3px 0 #34712e}.path-node.done{background:#d9f3c7;color:#24563b;border-color:#95ca79}.path-node.locked{opacity:.55} .path-node:disabled{cursor:default;animation:none;transition:none}.path-node{animation:none;transition:none}@media(max-width:740px){.path-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.path-node{min-height:84px;padding:8px 3px!important}.path-node strong{font-size:25px}.path-node small{font-size:9px}}#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}#choices button{min-height:58px;background:#e7f6d6;color:#193f31;border:1px solid #b9dca4;font-size:22px}#choices button:active{transform:translateY(1px)}@media(max-width:740px){#choices{gap:7px}#choices button{min-height:52px;font-size:20px}}</style>
 <header><b>Morse Lab</b><button onclick="stopTone();$('guide').showModal()">A–Z guide</button></header>
 <main><div id="practicePage"><div class="row"><h1>Practice</h1><div id="stats"></div></div>
 <article><aside id="stages"></aside><div id="panel">
@@ -12,7 +12,7 @@
 <div id="card"><div class="row"><small id="level"></small><small id="count"></small></div>
 <div aria-live="polite"><div id="face"></div><div id="answer"></div></div>
 <button id="play" onclick="play(deck[pos])">▶ Play signal</button></div>
-<form id="actions" onsubmit="check();return false"><input autocomplete="off" spellcheck="false" id="entry" aria-label="Your answer"><button class="primary" id="submit"></button><button type="button" id="skip" onclick="grade(false)">Reveal</button></form>
+<div id="choices" hidden></div><form id="actions" onsubmit="check();return false"><input autocomplete="off" spellcheck="false" id="entry" aria-label="Your answer"><button class="primary" id="submit"></button><button type="button" id="skip" onclick="grade(false)">Reveal</button></form>
 <p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Letter path</h1><button onclick="showPractice()">Back to practice</button></div><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
 <dialog id="guide" onclose="stopTone()"><div class="row"><b>Alphabet</b><button onclick="$('guide').close()">Close</button></div><p>Tap a letter to listen. A dot lasts one beat and a dash lasts three. Pause one beat between signals, three between letters and seven between words.</p><div id="letters"></div></dialog>
 <script>
@@ -30,7 +30,7 @@ const data=[
  [['THE TRAIN LEAVES AT SIX IN THE MORNING','WE CAN SEE THE MOON OVER THE LAKE','PLEASE SEND THE MESSAGE AGAIN MORE SLOWLY'],['THE LIGHTHOUSE GUIDES THE SHIPS BACK TO THE HARBOR','FOLLOW THE RIVER UNTIL YOU REACH THE OLD BRIDGE','I HEARD A FAINT SIGNAL FROM THE DISTANT RADIO STATION']]
 ]
 data.push([0,1,2].map(n=>data.map(a=>a[Math.min(n,a.length-1)][n])))
-let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,speed:12}
+let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,answerMode:'type',speed:12}
 try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
 delete state.pathProgress
 for(let i=0;i<5;i++)delete state.done['0-'+i]
@@ -92,6 +92,16 @@ function buttons(items,selected,fn){return items.map((x,i)=>'<button class="'+(s
 function stage(i){start(i,0)}
 function levelAt(i){start(state.s,i)}
 function change(i){pathQuiz=false;pathResult=null;pathPassed=false;mode=i;start()}
+function setAnswerMode(i){
+ state.answerMode=i?'choose':'type';save();draw()
+}
+function makeChoices(target){
+ const pool=[...abc].filter(c=>!deck.includes(c)),choices=[target]
+ while(choices.length<6){const i=Math.floor(Math.random()*pool.length);choices.push(pool.splice(i,1)[0])}
+ for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]]}
+ return choices
+}
+function chooseAnswer(letter){if(pathQuiz&&!shown)grade(letter===deck[pos])}
 function showPath(){
  renderPath();$('practicePage').hidden=true;$('pathView').hidden=false
 }
@@ -110,17 +120,22 @@ function draw(){
  $('stats').textContent=hits*10+' XP · '+(total?Math.round(hits/total*100)+'%':'—')+' accuracy'
  $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+(i===0?state.pathUnlocked+' / 26 letters':data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels')+'</span></div>'),s,'stage')
  $('stages').scrollLeft=$('stages').children[s+1].offsetLeft-$('stages').offsetLeft-12
- $('modes').innerHTML=s===0?'<strong class="path-mode-label">Letter mastery</strong>':buttons(['Cards','Read','Listen','Send'],mode,'change')
+ $('modes').innerHTML=s===0?'<strong class="path-mode-label">Answer</strong>'+buttons(['Type','Choose'],state.answerMode==='choose'?1:0,'setAnswerMode'):buttons(['Cards','Read','Listen','Send'],mode,'change')
  if(s===0){$('levels').hidden=true;renderPath()}else{$('levels').hidden=false;$('levels').className='';$('levels').innerHTML=buttons(data[s].map((_,i)=>(done[s+'-'+i]?'✓ ':'')+'Lvl '+(i+1)),l,'levelAt')}
  $('pathOpen').hidden=s!==0||pathQuiz
  const pathReady=s===0&&!pathQuiz&&!pathResult,active=nextPathLetter()
+ const choiceRound=pathQuiz&&state.answerMode==='choose'&&!end
  $('level').textContent=pathResult?'World 1 · '+(active?'Set '+(Math.floor(state.pathUnlocked/5)+1):'Complete'):pathQuiz?'World 1 · Set '+(Math.floor(state.pathUnlocked/5)+1)+' · '+pathLetter:pathReady?'World 1 · Alphabet':names[s]+' · Level '+(l+1)
  $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):pathReady?state.pathUnlocked+' / 26':end?'Complete':(pos+1)+' / '+deck.length
  $('face').className=t?.length===1&&(!mode||mode===3)?'big':''
  $('face').innerHTML=pathResult?pathResult:pathReady?(active?'Tap the highlighted letter to begin':'Alphabet world complete'):end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
  $('answer').textContent=''
  $('play').hidden=pathReady||!!pathResult||end||mode===3
- $('entry').hidden=$('skip').hidden=pathReady||!!pathResult||end||!mode
+ $('choices').hidden=!choiceRound||!!pathResult
+ $('choices').innerHTML=choiceRound?makeChoices(t).map(c=>'<button type="button" onclick="chooseAnswer(\''+c+'\')">'+c+'</button>').join(''):''
+ $('actions').hidden=pathReady||!!pathResult||choiceRound
+ $('entry').hidden=pathReady||!!pathResult||end||!mode||choiceRound
+ $('skip').hidden=pathQuiz||pathReady||!!pathResult||end||!mode
  $('entry').value='';$('entry').placeholder=mode===3?'Type . and -':'Your answer'
  $('submit').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Done':'Next step'):'Retry set'):pathReady?(active?'Start '+active:'Complete'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
  $('hint').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Alphabet world complete.':'Every letter in this set was correct. Continue to the next letter.'):'Every letter in this set must be correct. Retry the same set.'):pathQuiz?'Listen and type each letter. Get all '+deck.length+' correct to unlock the next one.':pathReady?(active?'Start with the highlighted tile. Each set grows to five letters, then a fresh set begins.':'You completed all 26 letters.'):['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
