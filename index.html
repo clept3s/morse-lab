@@ -20,7 +20,7 @@ const $=id=>document.getElementById(id)
 const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ', patterns='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ')
 const encode=t=>t.split(' ').map(w=>[...w].map(c=>patterns[abc.indexOf(c)]).join(' ')).join(' / ')
 const prettyText=t=>encode(t).replaceAll('.','•').replaceAll('-','━')
-const pretty=t=>t.trim().split(/\\s+/).map(word=>[...word].map(letter=>[...patterns[abc.indexOf(letter)]].map(mark=>'<span class="morse '+(mark==='.'?'dot':'dash')+'"></span>').join('<span class="intra-gap"></span>')).join('<span class="letter-gap"></span>')).join('<span class="word-gap">/</span>')
+const pretty=t=>t.trim().split(/\s+/).map(word=>[...word].map(letter=>[...patterns[abc.indexOf(letter)]].map(mark=>'<span class="morse '+(mark==='.'?'dot':'dash')+'"></span>').join('<span class="intra-gap"></span>')).join('<span class="letter-gap"></span>')).join('<span class="word-gap">/</span>')
 const names=['Alphabet','Short words','Long words','Short sentences','Long sentences','Mixed review']
 const data=[
  ['ETIAN','MSURW','DKGOH','VFLPJ','BCXYZQ'].map(x=>[...x]),
