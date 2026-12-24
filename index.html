@@ -13,7 +13,7 @@
 <div aria-live="polite"><div id="face"></div><div id="answer"></div></div>
 <button id="play" onclick="play(deck[pos])">▶ Play signal</button></div>
 <div id="choices" hidden></div><form id="actions" onsubmit="check();return false"><input autocomplete="off" spellcheck="false" id="entry" aria-label="Your answer"><button class="primary" id="submit"></button><button type="button" id="skip" onclick="grade(false)">Reveal</button></form>
-<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Letter path</h1><button onclick="showPractice()">Back to practice</button></div><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
+<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Learning paths</h1><button onclick="showPractice()">Back to practice</button></div><nav id="pathDirections"></nav><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
 <dialog id="guide" onclose="stopTone()"><div class="row"><b>Alphabet</b><button onclick="$('guide').close()">Close</button></div><p>Tap a letter to listen. A dot lasts one beat and a dash lasts three. Pause one beat between signals, three between letters and seven between words.</p><div id="letters"></div></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -30,9 +30,12 @@ const data=[
  [['THE TRAIN LEAVES AT SIX IN THE MORNING','WE CAN SEE THE MOON OVER THE LAKE','PLEASE SEND THE MESSAGE AGAIN MORE SLOWLY'],['THE LIGHTHOUSE GUIDES THE SHIPS BACK TO THE HARBOR','FOLLOW THE RIVER UNTIL YOU REACH THE OLD BRIDGE','I HEARD A FAINT SIGNAL FROM THE DISTANT RADIO STATION']]
 ]
 data.push([0,1,2].map(n=>data.map(a=>a[Math.min(n,a.length-1)][n])))
-let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,answerMode:'type',speed:12}
+let state={s:0,l:0,hits:0,total:0,done:{},pathUnlocked:0,decodeUnlocked:0,encodeUnlocked:0,pathDirection:'decode',answerMode:'type',speed:12}
 try{Object.assign(state,JSON.parse(localStorage.morseLab1||'{}'))}catch{}
 delete state.pathProgress
+state.decodeUnlocked=Number.isInteger(state.decodeUnlocked)?state.decodeUnlocked:(state.pathUnlocked||0)
+state.encodeUnlocked=Number.isInteger(state.encodeUnlocked)?state.encodeUnlocked:0
+state.pathDirection=state.pathDirection==='encode'?'encode':'decode'
 for(let i=0;i<5;i++)delete state.done['0-'+i]
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
@@ -125,8 +128,8 @@ function draw(){
  $('pathOpen').hidden=s!==0||pathQuiz
  const pathReady=s===0&&!pathQuiz&&!pathResult,active=nextPathLetter()
  const choiceRound=pathQuiz&&state.answerMode==='choose'&&!end
- $('level').textContent=pathResult?'World 1 · '+(active?'Set '+(Math.floor(state.pathUnlocked/5)+1):'Complete'):pathQuiz?'World 1 · Set '+(Math.floor(state.pathUnlocked/5)+1)+' · '+pathLetter:pathReady?'World 1 · Alphabet':names[s]+' · Level '+(l+1)
- $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):pathReady?state.pathUnlocked+' / 26':end?'Complete':(pos+1)+' / '+deck.length
+ $('level').textContent=pathResult?(state.pathDirection==='encode'?'Text → Morse':'Morse → Text')+' · '+(active?'Set '+(Math.floor(pathProgress()/5)+1):'Complete'):pathQuiz?(state.pathDirection==='encode'?'Text → Morse':'Morse → Text')+' · Set '+(Math.floor(pathProgress()/5)+1)+' · '+pathLetter:pathReady?'World 1 · Alphabet':names[s]+' · Level '+(l+1)
+ $('count').textContent=pathResult?(pathPassed?'Passed':'Try again'):pathReady?pathProgress()+' / 26':end?'Complete':(pos+1)+' / '+deck.length
  $('face').className=t?.length===1&&(!mode||mode===3)?'big':''
  $('face').innerHTML=pathResult?pathResult:pathReady?(active?'Tap the highlighted letter to begin':'Alphabet world complete'):end?(mode?score+' / '+deck.length+' correct':'Deck complete'):[t,pretty(t),'<em>Listen and type what you hear</em>',t][mode]
  $('answer').textContent=''
@@ -137,35 +140,39 @@ function draw(){
  $('entry').hidden=pathReady||!!pathResult||end||!mode||choiceRound
  $('skip').hidden=pathQuiz||pathReady||!!pathResult||end||!mode
  $('entry').value='';$('entry').placeholder=mode===3?'Type . and -':'Your answer'
- $('submit').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Done':'Next step'):'Retry set'):pathReady?(active?'Start '+active:'Complete'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
- $('hint').textContent=pathResult?(pathPassed?(state.pathUnlocked>=pathOrder.length?'Alphabet world complete.':'Every letter in this set was correct. Continue to the next letter.'):'Every letter in this set must be correct. Retry the same set.'):pathQuiz?'Listen and type each letter. Get all '+deck.length+' correct to unlock the next one.':pathReady?(active?'Start with the highlighted tile. Each set grows to five letters, then a fresh set begins.':'You completed all 26 letters.'):['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
+ $('submit').textContent=pathResult?(pathPassed?(pathProgress()>=pathOrder.length?'Done':'Next step'):'Retry set'):pathReady?(active?'Start '+active:'Complete'):end?(mode&&score===deck.length?'Next level':mode?'Try again':'Try reading'):(mode?'Check':'Flip card')
+ $('hint').textContent=pathResult?(pathPassed?(pathProgress()>=pathOrder.length?'This direction is complete!':'Every item in this set was correct. Continue to the next letter.'):'Every item in this set must be correct. Retry the same set.'):pathQuiz?(state.pathDirection==='encode'?'Convert each displayed letter into Morse. Use dots, dashes and spaces between letters.':'Listen to each Morse signal and type its letter. Get all '+deck.length+' correct to unlock the next one.'):pathReady?(active?'Start with the highlighted tile. Each set grows to five letters, then a fresh set begins.':'You completed all 26 letters.'):['Listen, then flip to see the pattern. Switch to Read for a scored quiz.','Type the letters. A slash separates words.','Replay the signal as often as you need. Lower WPM for slower playback.','Separate letters with spaces and words with / (for example, . / -).'][mode]
 }
-function nextPathLetter(){return pathOrder[state.pathUnlocked]||''}
+function pathProgress(){return state.pathDirection==='encode'?state.encodeUnlocked:state.decodeUnlocked}
+function nextPathLetter(){return pathOrder[pathProgress()]||''}
+function setPathDirection(direction){state.pathDirection=direction;save();renderPath();draw()}
 function renderPath(){
- const active=nextPathLetter()
+ const unlocked=pathProgress(),active=nextPathLetter()
+ $('pathDirections').innerHTML=buttons(['Morse → Text','Text → Morse'],state.pathDirection==='encode'?1:0,'setPathDirection')
  $('pathMap').innerHTML=[...pathOrder].map((c,i)=>{
-  const done=i<state.pathUnlocked,current=c===active,set=Math.floor(i/5)+1,step=i%5+1
-  const label=done?'✓ Complete':current?'Set '+set+' · Step '+step+' of 5':'Locked'
+  const done=i<unlocked,current=c===active,set=Math.floor(i/5)+1,step=i%5+1
+  const label=done?'✓ Mastered':current?'Set '+set+' · Step '+step+' of 5':'Locked'
   const cls=done?'done':current?'current':'locked'
-  return '<button class="path-node '+cls+'" '+(current?'onclick="startPath()"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><span class="path-code">'+pretty(c)+'</span><small>'+label+'</small></button>'
+  return '<button class="path-node '+cls+'" '+(current?'onclick="startPath()"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><small>'+label+'</small></button>'
  }).join('')
- $('pathSummary').textContent=state.pathUnlocked+' of '+pathOrder.length+' letters mastered · next set has up to five letters'
+ $('pathSummary').textContent=unlocked+' of '+pathOrder.length+' letters mastered in '+(state.pathDirection==='encode'?'Text → Morse':'Morse → Text')+'. Each direction has independent progress.'
 }
 function startPath(){
- const letter=nextPathLetter()
+ const unlocked=pathProgress(),letter=nextPathLetter()
  if(!letter){pathResult='Alphabet world complete';pathPassed=true;draw();return}
- pathLetter=letter;state.s=0;state.l=Math.floor(state.pathUnlocked/5)
- mode=2;pathQuiz=true;pathResult=null;pathPassed=false;showPractice()
- const setStart=Math.floor(state.pathUnlocked/5)*5
- deck=pathOrder.slice(setStart,state.pathUnlocked+1).split('')
+ pathLetter=letter;state.s=0;state.l=Math.floor(unlocked/5)
+ mode=state.pathDirection==='encode'?3:2;pathQuiz=true;pathResult=null;pathPassed=false;showPractice()
+ const setStart=Math.floor(unlocked/5)*5
+ deck=pathOrder.slice(setStart,unlocked+1).split('')
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  pos=score=0;shown=false;draw()
 }
 function finishPath(){
  const required=deck.length,passed=score===required
- if(passed)state.pathUnlocked=Math.min(pathOrder.length,state.pathUnlocked+1)
+ if(passed){if(state.pathDirection==='encode')state.encodeUnlocked=Math.min(pathOrder.length,state.encodeUnlocked+1);else state.decodeUnlocked=Math.min(pathOrder.length,state.decodeUnlocked+1)}
+ state.pathUnlocked=state.decodeUnlocked
  save();pathQuiz=false;pathPassed=passed
- const setComplete=passed&&(state.pathUnlocked%5===0||state.pathUnlocked===pathOrder.length)
+ const unlocked=pathProgress(),setComplete=passed&&(unlocked%5===0||unlocked===pathOrder.length)
  pathResult=passed?(setComplete?'Set complete · '+score+' / '+required+' correct':'Step passed · '+score+' / '+required+' correct'):score+' / '+required+' correct · all '+required+' needed'
  deck=[];pos=0;shown=false;draw()
 }
@@ -179,7 +186,7 @@ function grade(ok){
  $('choices').hidden=true;$('actions').hidden=false;$('entry').hidden=$('skip').hidden=true;$('play').hidden=false;$('submit').textContent=pos+1===deck.length?'Finish':'Next card';$('submit').focus()
 }
 function check(){
- if(pathResult){if(pathPassed&&state.pathUnlocked>=pathOrder.length){pathResult=null;pathPassed=false;draw();return}pathResult=null;pathPassed=false;startPath();return}
+ if(pathResult){if(pathPassed&&pathProgress()>=pathOrder.length){pathResult=null;pathPassed=false;draw();return}pathResult=null;pathPassed=false;startPath();return}
  if(state.s===0&&!pathQuiz){if(nextPathLetter())startPath();return}
  if(!deck[pos]){
  if(pathQuiz){finishPath();return}
