@@ -9,11 +9,11 @@
 <main><div id="practicePage"><div class="row"><h1>Practice</h1><div id="stats"></div></div>
 <article><aside id="stages"></aside><div id="panel">
 <div class="row"><nav id="modes"></nav><button id="pathOpen" onclick="showPath()">Progress</button><select aria-label="Words per minute" id="speed" onchange="stopTone();save()"></select></div>
-<div id="card"><div class="row"><small id="level"></small><small id="count"></small></div>
+<div id="card"><div class="row"><small id="level"></small><small id="count"></small><small id="fastClock" hidden>0.0s</small></div>
 <div aria-live="polite"><div id="face"></div><div id="answer"></div></div>
 <button id="play" onclick="play(deck[pos])">▶ Play signal</button></div>
 <div id="choices" hidden></div><form id="actions" onsubmit="check();return false"><input autocomplete="off" spellcheck="false" id="entry" aria-label="Your answer"><button class="primary" id="submit"></button><button type="button" id="skip" onclick="grade(false)">Reveal</button></form>
-<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Learning paths</h1><button onclick="showPractice()">Back to practice</button></div><nav id="pathDirections"></nav><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
+<p id="hint"></p><section id="levels"></section><p id="storage"></p></div></article></div><div id="pathView" hidden><div class="row"><h1>Learning paths</h1><button onclick="showPractice()">Back to practice</button></div><nav id="pathDirections"></nav><button id="fastStart" class="primary" onclick="startFast()">▶ Fast-paced challenge</button><p id="pathSummary"></p><section id="pathMap" class="path-map"></section></div></main>
 <dialog id="guide" onclose="stopTone()"><div class="row"><b>Alphabet</b><button onclick="$('guide').close()">Close</button></div><p>Tap a letter to listen. A dot lasts one beat and a dash lasts three. Pause one beat between signals, three between letters and seven between words.</p><div id="letters"></div></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -40,7 +40,7 @@ for(let i=0;i<5;i++)delete state.done['0-'+i]
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
 function save(){state.speed=$('speed').value;try{localStorage.morseLab1=JSON.stringify(state)}catch{$('storage').textContent='Saving unavailable in this browser.'}}
-let source,timer,sourceUrl,mode=0,deck,pos,shown,score,pathQuiz=false,pathLetter='',pathResult=null,pathPassed=false
+let source,timer,sourceUrl,mode=0,deck,pos,shown,score,pathQuiz=false,pathLetter='',pathResult=null,pathPassed=false,fastMode=false,fastStarted=0,fastInterval=null
 function stopTone(){
  clearTimeout(timer)
  if(source){source.pause();source.removeAttribute('src');source.load();source=null}
@@ -106,7 +106,7 @@ function makeChoices(target){
 }
 function chooseAnswer(letter){if(pathQuiz&&!shown)grade(letter===deck[pos])}
 function showPath(){
- renderPath();$('practicePage').hidden=true;$('pathView').hidden=false
+ stopFast();renderPath();$('practicePage').hidden=true;$('pathView').hidden=false
 }
 function showPractice(){
  $('practicePage').hidden=false;$('pathView').hidden=true
@@ -186,6 +186,7 @@ function grade(ok){
  $('choices').hidden=true;$('actions').hidden=false;$('entry').hidden=$('skip').hidden=true;$('play').hidden=false;$('submit').textContent=pos+1===deck.length?'Finish':'Next card';$('submit').focus()
 }
 function check(){
+ if(fastMode){fastSubmit();return}
  if(pathResult){if(pathPassed&&pathProgress()>=pathOrder.length){pathResult=null;pathPassed=false;draw();return}pathResult=null;pathPassed=false;startPath();return}
  if(state.s===0&&!pathQuiz){if(nextPathLetter())startPath();return}
  if(!deck[pos]){
@@ -199,5 +200,76 @@ function check(){
  if(mode&&!val){$('entry').focus();return}
  grade(val===(mode===3?encode(deck[pos]):deck[pos]))
 }
+
+function stopFast(){
+ fastMode=false;
+ if(fastInterval){clearInterval(fastInterval);fastInterval=null}
+ $('fastClock').hidden=true;
+}
+function shuffleFast(){
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+}
+function elapsedFast(){return Math.max(0,(Date.now()-fastStarted)/1000)}
+function updateFastClock(){$('fastClock').textContent=elapsedFast().toFixed(1)+'s'}
+function startFast(){
+ const learned=pathOrder.slice(0,pathProgress());
+ if(!learned.length){$('pathSummary').textContent='Learn at least one letter in this direction before starting a fast-paced challenge.';return}
+ stopTone();fastMode=true;pathQuiz=false;pathResult=null;pathPassed=false;
+ mode=state.pathDirection==='encode'?3:2;
+ deck=learned.slice();shuffleFast();pos=score=0;shown=false;
+ fastStarted=Date.now();$('practicePage').hidden=false;$('pathView').hidden=true;
+ $('pathOpen').hidden=false;$('pathOpen').textContent='Learning paths';
+ $('fastClock').hidden=false;updateFastClock();
+ fastInterval=setInterval(updateFastClock,100);
+ renderFast();
+}
+function renderFast(){
+ stopTone();
+ const direction=state.pathDirection==='encode'?'Text → Morse':'Morse → Text';
+ $('level').textContent='FAST-PACED · '+direction;
+ $('count').textContent=(pos+1)+' / '+deck.length;
+ $('face').className=mode===3?'big':'';
+ $('face').innerHTML=mode===3?deck[pos]:pretty(deck[pos]);
+ $('answer').textContent='';
+ $('play').hidden=mode!==2;
+ $('play').textContent='▶ Play signal';
+ $('choices').hidden=true;
+ $('actions').hidden=false;
+ $('entry').hidden=false;
+ $('entry').value='';
+ $('entry').placeholder=mode===3?'Type . and -':'Type the letter';
+ $('skip').hidden=true;
+ $('submit').textContent='Check';
+ $('hint').textContent='Get every learned letter correct in one uninterrupted run. A mistake resets the streak, not the stopwatch.';
+ $('entry').focus();
+}
+function fastSubmit(){
+ const value=$('entry').value.trim().toUpperCase().replace(/\\s+/g,' ');
+ if(!value){$('entry').focus();return}
+ const expected=mode===3?encode(deck[pos]):deck[pos];
+ if(value===expected){
+  score++;
+  if(score===deck.length){
+   const seconds=elapsedFast();stopTone();
+   if(fastInterval){clearInterval(fastInterval);fastInterval=null}
+   $('fastClock').textContent=seconds.toFixed(1)+'s';
+   $('level').textContent='CHALLENGE COMPLETE';
+   $('count').textContent=deck.length+' / '+deck.length+' correct';
+   $('face').className='';
+   $('face').textContent='Perfect run!';
+   $('answer').textContent='All '+deck.length+' learned letters correct in a row.';
+   $('play').hidden=true;$('actions').hidden=true;
+   $('hint').textContent='Your time: '+seconds.toFixed(1)+' seconds. No mistakes.';
+   fastMode=false;
+   return;
+  }
+  pos++;$('hint').textContent='Correct · '+score+' / '+deck.length+' in a row.';
+ }else{
+  score=0;pos=0;shuffleFast();
+  $('hint').textContent='Not quite. The streak reset. The stopwatch keeps running. Try the full set again.';
+ }
+ renderFast();
+}
+
 start()
 </script></html>
