@@ -40,7 +40,7 @@ for(let i=0;i<5;i++)delete state.done['0-'+i]
 for(let w of [5,8,10,12,15,20,25,30])$('speed').add(new Option(w+' WPM',w))
 $('speed').value=state.speed
 function save(){state.speed=$('speed').value;try{localStorage.morseLab1=JSON.stringify(state)}catch{$('storage').textContent='Saving unavailable in this browser.'}}
-let source,timer,sourceUrl,mode=0,deck,pos,shown,score,pathQuiz=false,pathLetter='',pathResult=null,pathPassed=false,fastMode=false,fastStarted=0,fastInterval=null
+let source,timer,sourceUrl,mode=0,deck,pos,shown,score,pathQuiz=false,pathLetter='',pathResult=null,pathPassed=false,fastMode=false,fastStarted=0,fastInterval=null,questionModes=[],reviewPath=false
 function stopTone(){
  clearTimeout(timer)
  if(source){source.pause();source.removeAttribute('src');source.load();source=null}
@@ -120,6 +120,7 @@ function start(s=state.s,l=state.l){
 function draw(){
  stopTone()
  const {s,l,hits,total,done}=state,t=deck[pos],end=!t
+ if(pathQuiz&&t)mode=questionModes[pos]||2
  $('stats').textContent=hits*10+' XP · '+(total?Math.round(hits/total*100)+'%':'—')+' accuracy'
  $('stages').innerHTML='<strong>Stages</strong>'+buttons(names.map((n,i)=>'<i>0'+(i+1)+'</i><div>'+n+'<span>'+(i===0?state.pathUnlocked+' / 26 letters':data[i].filter((_,j)=>done[i+'-'+j]).length+' / '+data[i].length+' levels')+'</span></div>'),s,'stage')
  $('stages').scrollLeft=$('stages').children[s+1].offsetLeft-$('stages').offsetLeft-12
@@ -153,27 +154,30 @@ function renderPath(){
   const done=i<unlocked,current=c===active,set=Math.floor(i/5)+1,step=i%5+1
   const label=done?'✓ Mastered':current?'Set '+set+' · Step '+step+' of 5':'Locked'
   const cls=done?'done':current?'current':'locked'
-  return '<button class="path-node '+cls+'" '+(current?'onclick="startPath()"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><small>'+label+'</small></button>'
+  return '<button class="path-node '+cls+'" '+(i<=unlocked?'onclick="startPathAt('+i+')"':'disabled')+' aria-label="'+c+', '+label+'"><strong>'+c+'</strong><small>'+label+'</small></button>'
  }).join('')
  $('pathSummary').textContent=unlocked+' of '+pathOrder.length+' letters mastered in '+(state.pathDirection==='encode'?'Text → Morse':'Morse → Text')+'. Each direction has independent progress.'
 }
-function startPath(){
- const unlocked=pathProgress(),letter=nextPathLetter()
- if(!letter){pathResult='Alphabet world complete';pathPassed=true;draw();return}
- pathLetter=letter;state.s=0;state.l=Math.floor(unlocked/5)
- mode=state.pathDirection==='encode'?3:2;pathQuiz=true;pathResult=null;pathPassed=false;showPractice()
- const setStart=Math.floor(unlocked/5)*5
- deck=pathOrder.slice(setStart,unlocked+1).split('')
+function startPath(){startPathAt(pathProgress())}
+function startPathAt(index){
+ const unlocked=pathProgress()
+ if(index>unlocked)return
+ reviewPath=index<unlocked
+ pathLetter=pathOrder[index];state.s=0;state.l=Math.floor(index/5)
+ pathQuiz=true;pathResult=null;pathPassed=false;showPractice()
+ const setStart=reviewPath?0:Math.floor(unlocked/5)*5
+ deck=pathOrder.slice(setStart,index+1).split('')
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- pos=score=0;shown=false;draw()
+ questionModes=deck.map(()=>Math.random()<.5?2:3)
+ pos=score=0;shown=false;mode=questionModes[0]||2;draw()
 }
 function finishPath(){
  const required=deck.length,passed=score===required
- if(passed){if(state.pathDirection==='encode')state.encodeUnlocked=Math.min(pathOrder.length,state.encodeUnlocked+1);else state.decodeUnlocked=Math.min(pathOrder.length,state.decodeUnlocked+1)}
+ if(passed&&!reviewPath){if(state.pathDirection==='encode')state.encodeUnlocked=Math.min(pathOrder.length,state.encodeUnlocked+1);else state.decodeUnlocked=Math.min(pathOrder.length,state.decodeUnlocked+1)}
  state.pathUnlocked=state.decodeUnlocked
- save();pathQuiz=false;pathPassed=passed
- const unlocked=pathProgress(),setComplete=passed&&(unlocked%5===0||unlocked===pathOrder.length)
- pathResult=passed?(setComplete?'Set complete · '+score+' / '+required+' correct':'Step passed · '+score+' / '+required+' correct'):score+' / '+required+' correct · all '+required+' needed'
+ save();pathQuiz=false;pathPassed=passed;reviewPath=false
+ const unlocked=pathProgress(),setComplete=passed&&!reviewPath&&(unlocked%5===0||unlocked===pathOrder.length)
+ pathResult=passed?(reviewPath?'Review complete · '+score+' / '+required+' correct':setComplete?'Set complete · '+score+' / '+required+' correct':'Step passed · '+score+' / '+required+' correct'):score+' / '+required+' correct · all '+required+' needed'
  deck=[];pos=0;shown=false;draw()
 }
 function grade(ok){
